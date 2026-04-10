@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Elderly Pill Care</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <h2 class="mb-4">👵 Smart Pill Dashboard</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card p-3 mb-4">
+                <h5>Add Prescription</h5>
+                <form action="/add_schedule" method="POST">
+                    <input type="text" name="pill_name" class="form-control mb-2" placeholder="Pill Name" required>
+                    <select name="servo_id" class="form-control mb-2">
+                        <option value="1">Servo 1 (Morning)</option>
+                        <option value="2">Servo 2 (Noon)</option>
+                        <option value="3">Servo 3 (Night)</option>
+                    </select>
+                    <input type="time" name="time" class="form-control mb-2" required>
+                    <button type="submit" class="btn btn-primary w-100">Save Schedule</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card p-3">
+                <h5>Live Activity Logs</h5>
+                <table class="table">
+                    <thead><tr><th>Time</th><th>Event</th><th>Message</th></tr></thead>
+                    <tbody id="log-table">
+                        {% for row in history %}
+                        <tr><td>{{row[1]}}</td><td><b>{{row[2]|upper}}</b></td><td>{{row[3]}}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var socket = io();
+    socket.on('new_data', function(data) {
+        var table = document.getElementById("log-table");
+        var row = table.insertRow(0);
+        row.innerHTML = `<td>${data.time}</td><td><b>${data.type.toUpperCase()}</b></td><td>${data.msg}</td>`;
+    });
+</script>
+</body>
+</html>
